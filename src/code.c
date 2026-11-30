@@ -1,3 +1,8 @@
+// Macy Seaholm
+// CSCI 112 Fall 2026
+// Programming Assignment #11
+// I declare that I am the author of this work, take full responsibility for it, and have disclosed any material external assistance.
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -36,6 +41,7 @@ int cmp_int(const void *a, const void *b)
 {
     int x = *(const int *)a;
     int y = *(const int *)b;
+
     return (x > y) - (x < y);
 }
 
@@ -48,10 +54,11 @@ int cmp_int(const void *a, const void *b)
 
 int cmp_char(const void *a, const void *b)
 {
-    // TODO
-    (void)a;
-    (void)b;
-    return 0;
+    unsigned char x = *(const unsigned char *)a;
+    unsigned char y = *(const unsigned char *)b;
+
+    return (x > y) - (x < y);
+
 }
 
 /*
@@ -64,10 +71,12 @@ int cmp_char(const void *a, const void *b)
 
 int cmp_strlen(const void *a, const void *b)
 {
-    // TODO
-    (void)a;
-    (void)b;
-    return 0;
+    const char x = *(const char * const)a;
+    const char y = (const char * const )b;
+    size_t len_x = strlen(x);
+    size_t len_y = strlen(y);
+
+    return (len_x > len_y) - (len_x < len_y);
 }
 
 /*
@@ -79,10 +88,10 @@ int cmp_strlen(const void *a, const void *b)
 
 int cmp_str(const void *a, const void *b)
 {
-    // TODO
-    (void)a;
-    (void)b;
-    return 0;
+    const char x = (const char * const )a;
+    const char y = (const char * const )b;
+
+    return strcmp(x, y);
 }
 
 /*
@@ -97,10 +106,20 @@ int cmp_str(const void *a, const void *b)
 
 int is_anagram(const char *a, const char *b)
 {
-    // TODO
-    (void)a;
-    (void)b;
-    return 0;
+    size_t len_a = strlen(a);
+    size_t len_b = strlen(b);
+    if (len_a != len_b || len_a >= 63)
+    {
+        return 0;
+    }
+    char first[64];
+    char second[64];
+    strcpy(first, a);
+    strcpy(second, b);
+    qsort(first, strlen(first), sizeof(char), cmp_char);
+    qsort(second, strlen(second), sizeof(char), cmp_char);
+
+    return strcmp(first, second) == 0;
 }
 
 /* ======================================================================
@@ -121,7 +140,10 @@ int is_anagram(const char *a, const char *b)
 
 void test_strlen_basic(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_strlen_basic (see STEP 1 in code.h)");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, (int)strlen("hello"), "hello length");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, (int)strlen("a"), "a length");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(13, (int)strlen("Hello, World!"), "Hello World length");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(4, (int)strlen("  x "), "spaces count");
 }
 
 /*
@@ -138,7 +160,14 @@ void test_strlen_basic(void)
 
 void test_strlen_edge_cases(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_strlen_edge_cases (see STEP 2 in code.h)");
+    char buf[10] = "abc";
+    const char embedded[] = "ab\0cd";
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, (int)strlen(""), "empty string");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(3, (int)strlen(buf), "buffer text length");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(10, (int)sizeof(buf), "buffer array size");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2, (int)strlen(embedded), "embedded terminator");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, (int)strlen("line\n"), "newline length");
 }
 
 /*
@@ -158,7 +187,14 @@ void test_strlen_edge_cases(void)
 
 void test_strcmp_signs(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_strcmp_signs (see STEP 3 in code.h)");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, strcmp("same", "same"), "equal strings");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, strcmp("apple", "banana") < 0, "apple before banana");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, strcmp("banana", "apple") > 0, "banana after apple");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, strcmp("app", "apple") < 0, "short prefix");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, strcmp("apple", "app") > 0, "long prefix");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, strcmp("Zebra", "apple") < 0, "uppercase before lowercase");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, strcmp("a", "A") > 0, "lowercase after uppercase");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, strcmp("", "a") < 0, "empty before text");
 }
 
 /*
@@ -173,7 +209,13 @@ void test_strcmp_signs(void)
 
 void test_atoi_valid(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_atoi_valid (see STEP 4 in code.h)");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(123, atoi("123"), "positive number");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi("0"), "zero");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(-45, atoi("-45"), "negative number");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(7, atoi("+7"), "plus sign");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(42, atoi(" 42"), "leading space");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(7, atoi("007"), "leading zeros");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2147483647, atoi("2147483647"), "INT_MAX");
 }
 
 /*
@@ -189,7 +231,12 @@ void test_atoi_valid(void)
 
 void test_atoi_partial_and_invalid(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_atoi_partial_and_invalid (see STEP 5 in code.h)");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(12, atoi("12abc"), "trailing letters");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi("abc"), "invalid text");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi(""), "empty input");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, atoi("-"), "minus only");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(3, atoi("3.9"), "decimal text");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, atoi("1 2"), "space between digits");
 }
 
 /*
@@ -205,7 +252,12 @@ void test_atoi_partial_and_invalid(void)
 
 void test_atol(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_atol (see STEP 6 in code.h)");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(123456, (int)atol("123456"), "normal long");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2000000000, (int)atol("2000000000"), "large positive");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(-2000000000, (int)atol("-2000000000"), "large negative");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(-99, (int)atol(" -99"), "leading space");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(42, (int)atol("42xyz"), "trailing letters");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, (int)atol("x"), "invalid long");
 }
 
 /*
@@ -220,7 +272,13 @@ void test_atol(void)
 
 void test_atof(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_atof (see STEP 7 in code.h)");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(3.5, atof("3.5"), "positive fraction");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-0.25, atof("-0.25"), "negative fraction");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1000.0, atof("1e3"), "exponent");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(2.5, atof(" 2.5xyz"), "partial double");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.0, atof("abc"), "invalid double");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.5, atof(".5"), "leading decimal");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(42.0, atof("42"), "whole number");
 }
 
 /* ======================================================================
@@ -239,7 +297,13 @@ void test_atof(void)
 
 void test_sqrt(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_sqrt (see STEP 8 in code.h)");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.0, sqrt(0.0), "sqrt zero");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, sqrt(1.0), "sqrt one");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(4.0, sqrt(16.0), "sqrt sixteen");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(12.0, sqrt(144.0), "sqrt 144");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.5, sqrt(0.25), "sqrt fraction");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1000.0, sqrt(1000000.0), "sqrt million");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.4142135623730951, sqrt(2.0), "sqrt two");
 }
 
 /*
@@ -255,7 +319,15 @@ void test_sqrt(void)
 
 void test_pow(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_pow (see STEP 9 in code.h)");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1024.0, pow(2.0, 10.0), "power ten");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, pow(5.0, 0.0), "zero exponent");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, pow(0.0, 0.0), "zero to zero");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.5, pow(2.0, -1.0), "negative exponent");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-8.0, pow(-2.0, 3.0), "negative base odd");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(4.0, pow(-2.0, 2.0), "negative base even");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(3.0, pow(9.0, 0.5), "fraction exponent");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(100.0, pow(10.0, 2.0), "ten squared");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, pow(1.0, 1000.0), "one power");
 }
 
 /*
@@ -271,7 +343,12 @@ void test_pow(void)
 
 void test_floor(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_floor (see STEP 10 in code.h)");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(2.0, floor(2.7), "positive fraction");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(2.0, floor(2.0), "positive integer");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.0, floor(0.5), "small positive");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-3.0, floor(-2.1), "negative fraction");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-2.0, floor(-2.0), "negative integer");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-1.0, floor(-0.5), "small negative");
 }
 
 /*
@@ -286,7 +363,12 @@ void test_floor(void)
 
 void test_ceil(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_ceil (see STEP 11 in code.h)");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(3.0, ceil(2.1), "positive fraction");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(2.0, ceil(2.0), "positive integer");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, ceil(0.5), "small positive");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-2.0, ceil(-2.7), "negative fraction");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-2.0, ceil(-2.0), "negative integer");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(5.0, ceil(5.0), "whole number");
 }
 
 /*
@@ -302,7 +384,14 @@ void test_ceil(void)
 
 void test_round(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_round (see STEP 12 in code.h)");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(2.0, round(2.4), "round down");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(3.0, round(2.5), "positive half");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(3.0, round(2.6), "round up");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-2.0, round(-2.4), "negative toward zero");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-3.0, round(-2.5), "negative half");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-3.0, round(-2.6), "negative away zero");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.0, round(0.0), "zero");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(7.0, round(7.0), "integer");
 }
 
 /*
@@ -318,7 +407,12 @@ void test_round(void)
 
 void test_fmod(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_fmod (see STEP 13 in code.h)");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.5, fmod(7.5, 2.0), "fraction remainder");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, fmod(10.0, 3.0), "integer remainder");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(0.0, fmod(9.0, 3.0), "even division");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(-1.5, fmod(-7.5, 2.0), "negative dividend");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.5, fmod(7.5, -2.0), "negative divisor");
+    TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(2.0, fmod(2.0, 5.0), "small dividend");
 }
 
 /*
@@ -335,7 +429,28 @@ void test_fmod(void)
 
 void test_floor_ceil_round_relation(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_floor_ceil_round_relation (see STEP 14 in code.h)");
+     const double values[] = {0.1, 2.5, -2.5, -0.9, 100.99, -100.01};
+    const double integers[] = {-3.0, 0.0, 8.0};
+
+    for (int i = 0; i < 6; i++)
+    {
+        double x = values[i];
+
+        TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(1.0, ceil(x) - floor(x), "ceil minus floor");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(1, floor(x) <= x, "floor below x");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(1, x <= ceil(x), "ceil above x");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(1, round(x) >= floor(x), "round above floor");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(1, round(x) <= ceil(x), "round below ceil");
+    }
+
+    for (int i = 0; i < 3; i++)
+    {
+        double x = integers[i];
+
+        TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(x, floor(x), "integer floor");
+        TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(x, ceil(x), "integer ceil");
+        TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(x, round(x), "integer round");
+    }
 }
 
 /* ======================================================================
@@ -358,7 +473,19 @@ void test_floor_ceil_round_relation(void)
 
 void test_memcpy_int_array(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_memcpy_int_array (see STEP 15 in code.h)");
+    int src[5] = {1, 2, 3, 4, -1};
+    int dest[5] = {0};
+    int partial[5] = {0};
+    int expected[5] = {1, 2, 3, 0, 0};
+
+    void *returned = memcpy(dest, src, sizeof(src));
+
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(src, dest, 5, "whole array copy");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, returned == dest, "memcpy return pointer");
+
+    memcpy(partial, src, 3 * sizeof(int));
+
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected, partial, 5, "partial array copy");
 }
 
 /*
@@ -377,8 +504,29 @@ void test_memcpy_int_array(void)
 
 void test_memcpy_string_and_zero_bytes(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_memcpy_string_and_zero_bytes (see STEP 16 in code.h)");
-}
+ char buf[10];
+
+    memset(buf, 'X', 9);
+    buf[9] = '\0';
+
+    memcpy(buf, "hello", 6);
+
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("hello", buf, "copy with terminator");
+    TEST_ASSERT_EQUAL_INT_MESSAGE('X', buf[6], "byte after terminator");
+
+    memset(buf, 'X', 9);
+    buf[9] = '\0';
+
+    memcpy(buf, "hello", 5);
+
+    TEST_ASSERT_EQUAL_MEMORY_MESSAGE("helloXXXX", buf, 9, "copy without terminator");
+
+    memset(buf, 'X', 9);
+    buf[9] = '\0';
+
+    memcpy(buf, "hello", 0);
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE('X', buf[0], "zero byte copy");}
 
 /*
  * STEP 17: test_memset_and_memcmp
@@ -396,7 +544,29 @@ void test_memcpy_string_and_zero_bytes(void)
 
 void test_memset_and_memcmp(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_memset_and_memcmp (see STEP 17 in code.h)");
+    unsigned char buf[8];
+    unsigned char zeros[8] = {0};
+
+    memset(buf, 'A', 8);
+
+    TEST_ASSERT_EQUAL_MEMORY_MESSAGE("AAAAAAAA", buf, 8, "all bytes filled");
+
+    memset(buf, 0, 8);
+
+    TEST_ASSERT_EQUAL_MEMORY_MESSAGE(zeros, buf, 8, "all bytes zero");
+
+    memset(buf, 'B', 4);
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE('B', buf[3], "fourth byte B");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, buf[4], "fifth byte unchanged");
+
+    const char a[] = "abcdX";
+    const char b[] = "abcdY";
+
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, memcmp(a, a, 5), "same memory");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, memcmp(a, b, 4), "first four equal");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, memcmp(a, b, 5) < 0, "last byte smaller");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, memcmp(b, a, 5) > 0, "last byte larger");
 }
 
 /*
@@ -431,7 +601,31 @@ void test_strcpy_strcat(void)
 
 void test_strchr(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_strchr (see STEP 19 in code.h)");
+    char buf[20];
+
+    memset(buf, 'X', 19);
+    buf[19] = '\0';
+
+    char *returned = strcpy(buf, "abc");
+
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("abc", buf, "strcpy text");
+    TEST_ASSERT_EQUAL_INT_MESSAGE('\0', buf[3], "copied terminator");
+    TEST_ASSERT_EQUAL_INT_MESSAGE('X', buf[4], "next byte unchanged");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, returned == buf, "strcpy pointer");
+
+    returned = strcat(buf, "def");
+
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("abcdef", buf, "strcat text");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, returned == buf, "strcat pointer");
+
+    strcat(buf, "");
+
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("abcdef", buf, "empty append");
+
+    strcat(buf, "!");
+
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("abcdef!", buf, "final append");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(7, (int)strlen(buf), "final length");
 }
 
 /*
@@ -449,7 +643,37 @@ void test_strchr(void)
 
 void test_sprintf_integers(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_sprintf_integers (see STEP 20 in code.h)");
+    char buf[64];
+    int result;
+
+    result = sprintf(buf, "%d", 42);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("42", buf, "positive integer");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2, result, "positive return length");
+
+    result = sprintf(buf, "%d", -7);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("-7", buf, "negative integer");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(2, result, "negative return length");
+
+    sprintf(buf, "%05d", 42);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("00042", buf, "zero padding");
+
+    sprintf(buf, "%5d", 42);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("   42", buf, "space padding");
+
+    sprintf(buf, "%-5d|", 42);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("42   |", buf, "left aligned");
+
+    sprintf(buf, "%x", 255);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("ff", buf, "lowercase hex");
+
+    sprintf(buf, "%X", 255);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("FF", buf, "uppercase hex");
+
+    sprintf(buf, "%o", 8);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("10", buf, "octal");
+
+    sprintf(buf, "%+d", 5);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("+5", buf, "plus sign");
 }
 
 /*
@@ -467,8 +691,37 @@ void test_sprintf_integers(void)
 
 void test_sprintf_strings_and_doubles(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_sprintf_strings_and_doubles (see STEP 21 in code.h)");
-}
+ char buf[64];
+
+    sprintf(buf, "%s", "abc");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("abc", buf, "string format");
+
+    sprintf(buf, "%c", 'Z');
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("Z", buf, "character format");
+
+    sprintf(buf, "%-6s|", "ab");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("ab    |", buf, "left string padding");
+
+    sprintf(buf, "%6s", "ab");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("    ab", buf, "right string padding");
+
+    sprintf(buf, "%.2s", "abcdef");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("ab", buf, "string precision");
+
+    sprintf(buf, "%.2f", 3.14159);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("3.14", buf, "two decimals");
+
+    sprintf(buf, "%.3f", 2.0);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("2.000", buf, "three decimals");
+
+    sprintf(buf, "%8.2f", 3.14159);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("    3.14", buf, "double padding");
+
+    sprintf(buf, "%f", 0.5);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("0.500000", buf, "default decimals");
+
+    sprintf(buf, "100%%");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("100%", buf, "percent sign");}
 
 /*
  * STEP 22: test_sprintf_return_matches_strlen
@@ -485,8 +738,30 @@ void test_sprintf_strings_and_doubles(void)
 
 void test_sprintf_return_matches_strlen(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_sprintf_return_matches_strlen (see STEP 22 in code.h)");
-}
+char buf[64];
+    int result;
+
+    result = sprintf(buf, "%d", 12345);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, result, "integer return");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(result, (int)strlen(buf), "integer length");
+
+    result = sprintf(buf, "%s-%s", "ab", "cd");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, result, "joined string return");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(result, (int)strlen(buf), "joined string length");
+
+    result = sprintf(buf, "%5.2f", 3.14159);
+    TEST_ASSERT_EQUAL_INT_MESSAGE(5, result, "double return");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(result, (int)strlen(buf), "double length");
+
+    result = sprintf(buf, "%s", "");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, result, "empty return");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("", buf, "empty buffer");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(result, (int)strlen(buf), "empty length");
+
+    result = sprintf(buf, "%s: %s, %s: %d", "Name", "Ann", "Age", 21);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("Name: Ann, Age: 21", buf, "formatted text");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(18, result, "formatted return");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(result, (int)strlen(buf), "formatted length");}
 
 /* ======================================================================
  * PART 4: qsort and integration (you choose the inputs - the checklist tells you what must be covered)
@@ -509,8 +784,53 @@ void test_sprintf_return_matches_strlen(void)
 
 void test_qsort_ints(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_qsort_ints (see STEP 23 in code.h)");
-}
+int a[] = {5, 2, 9, 1, 7};
+    int expected_a[] = {1, 2, 5, 7, 9};
+
+    qsort(a, 5, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_a, a, 5, "unsorted array");
+
+    int b[] = {5, 4, 3, 2, 1};
+    int expected_b[] = {1, 2, 3, 4, 5};
+
+    qsort(b, 5, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_b, b, 5, "reversed array");
+
+    int c[] = {1, 2, 3, 4};
+    int expected_c[] = {1, 2, 3, 4};
+
+    qsort(c, 4, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_c, c, 4, "already sorted");
+
+    int d[] = {3, 1, 3, 1};
+    int expected_d[] = {1, 1, 3, 3};
+
+    qsort(d, 4, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_d, d, 4, "duplicates");
+
+    int e[] = {4, -3, 0, -10, 2};
+    int expected_e[] = {-10, -3, 0, 2, 4};
+
+    qsort(e, 5, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_e, e, 5, "negative numbers");
+
+    int f[] = {9, 8, 7, 0};
+    int expected_f[] = {0, 7, 8, 9};
+
+    qsort(f, 4, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_f, f, 4, "smallest last");
+
+    int g[] = {42};
+    int expected_g[] = {42};
+
+    qsort(g, 1, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_g, g, 1, "single element");
+
+    int h[] = {5, 3, 1};
+    int expected_h[] = {5, 3, 1};
+
+    qsort(h, 0, sizeof(int), cmp_int);
+    TEST_ASSERT_EQUAL_INT_ARRAY_MESSAGE(expected_h, h, 3, "zero count");}
 
 /*
  * STEP 24: test_qsort_chars
@@ -527,7 +847,25 @@ void test_qsort_ints(void)
 
 void test_qsort_chars(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_qsort_chars (see STEP 24 in code.h)");
+   char a[] = "hello";
+    qsort(a, strlen(a), sizeof(char), cmp_char);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("ehllo", a, "sort hello");
+
+    char b[] = "dcba";
+    qsort(b, strlen(b), sizeof(char), cmp_char);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("abcd", b, "reverse letters");
+
+    char c[] = "abc";
+    qsort(c, strlen(c), sizeof(char), cmp_char);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("abc", c, "already sorted letters");
+
+    char d[] = "zzz";
+    qsort(d, strlen(d), sizeof(char), cmp_char);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("zzz", d, "equal letters");
+
+    char e[] = "";
+    qsort(e, strlen(e), sizeof(char), cmp_char);
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("", e, "empty string");
 }
 
 /*
@@ -546,7 +884,23 @@ void test_qsort_chars(void)
 
 void test_qsort_strings(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_qsort_strings (see STEP 25 in code.h)");
+ char *lengths[] = {"ccc", "a", "dddd", "bb"};
+
+    qsort(lengths, 4, sizeof(char *), cmp_strlen);
+
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("a", lengths[0], "shortest");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("bb", lengths[1], "second shortest");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("ccc", lengths[2], "third shortest");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("dddd", lengths[3], "longest");
+
+    char *words[] = {"pear", "apple", "Zed", "app"};
+
+    qsort(words, 4, sizeof(char *), cmp_str);
+
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("Zed", words[0], "uppercase first");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("app", words[1], "prefix first");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("apple", words[2], "apple third");
+    TEST_ASSERT_EQUAL_STRING_MESSAGE("pear", words[3], "pear last");
 }
 
 /*
@@ -564,7 +918,28 @@ void test_qsort_strings(void)
 
 void test_roundtrip_sprintf_atoi_atof(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_roundtrip_sprintf_atoi_atof (see STEP 26 in code.h)");
+const int numbers[] = {0, 7, -15, 1234567, -2000000000};
+    const int lengths[] = {1, 1, 3, 7, 11};
+
+    char buf[64];
+
+    for (int i = 0; i < 5; i++)
+    {
+        sprintf(buf, "%d", numbers[i]);
+
+        TEST_ASSERT_EQUAL_INT_MESSAGE(lengths[i], (int)strlen(buf), "integer text length");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(numbers[i], atoi(buf), "atoi round trip");
+        TEST_ASSERT_EQUAL_INT_MESSAGE(numbers[i], (int)atol(buf), "atol round trip");
+    }
+
+    const double values[] = {0.5, -2.25, 100.75, 3.0};
+
+    for (int i = 0; i < 4; i++)
+    {
+        sprintf(buf, "%.2f", values[i]);
+
+        TEST_ASSERT_EQUAL_DOUBLE_MESSAGE(values[i], atof(buf), "double round trip");
+    }
 }
 
 /*
@@ -582,5 +957,11 @@ void test_roundtrip_sprintf_atoi_atof(void)
 
 void test_anagram_with_qsort(void)
 {
-    TEST_FAIL_MESSAGE("Not implemented yet: write test_anagram_with_qsort (see STEP 27 in code.h)");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, is_anagram("listen", "silent"), "listen silent");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, is_anagram("hello", "world"), "different words");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, is_anagram("abc", "abcd"), "different lengths");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, is_anagram("", ""), "empty strings");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, is_anagram("aab", "abb"), "different letters");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(0, is_anagram("Listen", "silent"), "case matters");
+    TEST_ASSERT_EQUAL_INT_MESSAGE(1, is_anagram("a", "a"), "single letter");
 }
